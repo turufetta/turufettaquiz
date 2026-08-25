@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tsurufetta's Ureshino Quiz 🥚♨️</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', Meiryo, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 40%, #80deea 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #333;
+    }
+    
+    .container {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(0, 100, 120, 0.2);
+      max-width: 560px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .header {
+      background: linear-gradient(90deg, #00838f, #00acc1);
+      color: white;
+      padding: 24px 20px;
+      text-align: center;
+      position: relative;
+    }
+    
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .header p {
+      font-size: 0.9rem;
+      opacity: 0.95;
+    }
+    
+    .egg {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+    
+    .score-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #e0f7fa;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      color: #006064;
+      font-weight: 500;
+    }
+    
+    .score-bar .current-score {
+      background: #00acc1;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #b2ebf2;
+      width: 100%;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #26c6da, #00acc1);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+    
+    .content {
+      padding: 28px 24px 32px;
+    }
+    
+    .question-num {
+      font-size: 0.85rem;
+      color: #00838f;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    
+    .question-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 24px;
+      color: #006064;
+    }
+    
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .option-btn {
+      background: #e0f7fa;
+      border: 2px solid #b2ebf2;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #006064;
+      font-weight: 500;
+    }
+    
+    .option-btn:hover:not(:disabled) {
+      background: #b2ebf2;
+      border-color: #00acc1;
+      transform: translateY(-2px);
+    }
+    
+    .option-btn.correct {
+      background: #c8e6c9;
+      border-color: #43a047;
+      color: #1b5e20;
+    }
+    
+    .option-btn.wrong {
+      background: #ffcdd2;
+      border-color: #e53935;
+      color: #b71c1c;
+    }
+    
+    .option-btn:disabled {
+      cursor: default;
+    }
+    
+    .feedback {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      display: none;
+    }
+    
+    .feedback.show {
+      display: block;
+    }
+    
+    .feedback.correct {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #a5d6a7;
+    }
+    
+    .feedback.wrong {
+      background: #ffebee;
+      color: #c62828;
+      border: 1px solid #ef9a9a;
+    }
+    
+    .points-earned {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    
+    .next-btn, .restart-btn, .share-btn {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      background: linear-gradient(90deg, #00acc1, #00838f);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    
+    .share-btn {
+      background: linear-gradient(90deg, #1DA1F2, #0d8bd9);
+      display: none;
+    }
+    
+    .share-btn.show {
+      display: block;
+    }
+    
+    .next-btn:hover, .restart-btn:hover, .share-btn:hover {
+      opacity: 0.9;
+    }
+    
+    .next-btn.show, .restart-btn.show {
+      display: block;
+    }
+    
+    .result {
+      text-align: center;
+      display: none;
+    }
+    
+    .result.show {
+      display: block;
+    }
+    
+    .result h2 {
+      font-size: 1.6rem;
+      color: #006064;
+      margin-bottom: 8px;
+    }
+    
+    .rank-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #00acc1, #00838f);
+      color: white;
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 12px 0 16px;
+    }
+    
+    .score-big {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #00838f;
+      margin: 8px 0 4px;
+    }
+    
+    .score-detail {
+      font-size: 1.1rem;
+      color: #546e7a;
+      margin-bottom: 8px;
+    }
+    
+    .percentage {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #00acc1;
+      margin-bottom: 16px;
+    }
+    
+    .result-message {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      color: #455a64;
+      background: #e0f7fa;
+      padding: 14px;
+      border-radius: 12px;
+    }
+    
+    .perfect-image-wrap {
+      margin: 12px auto 16px;
+      text-align: center;
+    }
+    
+    .perfect-image {
+      max-width: 220px;
+      width: 70%;
+      height: auto;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 100, 120, 0.25);
+      background: #000;
+    }
+    
+    .detail-list {
+      text-align: left;
+      margin: 16px 0 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #b2ebf2;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f5fafa;
+    }
+    
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #e0f7fa;
+    }
+    
+    .detail-item:last-child {
+      border-bottom: none;
+    }
+    
+    .detail-item .icon {
+      font-size: 1.1rem;
+    }
+    
+    .start-screen {
+      text-align: center;
+    }
+    
+    .start-screen h2 {
+      font-size: 1.4rem;
+      color: #006064;
+      margin-bottom: 12px;
+    }
+    
+    .start-screen p {
+      color: #546e7a;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    
+    .start-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(90deg, #00acc1, #00838f);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    
+    .start-btn:hover {
+      opacity: 0.9;
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+    .detail-title {
+      font-weight: 700;
+      color: #006064;
+      margin: 16px 0 8px;
+      font-size: 1rem;
+    }
+    
+    .result-actions {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .result-actions .share-btn,
+    .result-actions .restart-btn {
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+  <noscript>
+    <div style="padding:20px;text-align:center;color:red;">
+      JavaScript is disabled. Please enable JavaScript in your browser settings.
+    </div>
+  </noscript>
+  
+  <audio id="congrats-audio"></audio>
+  
+  <div class="container">
+    <div class="header">
+      <span class="egg">🥚♨️</span>
+      <h1>Tsurufetta's Ureshino Quiz</h1>
+      <p>Learn about Ureshino with the hot spring-loving VTuber!</p>
+    </div>
+    
+    <div class="score-bar" id="score-bar" style="display: none;">
+      <span>Current Score</span>
+      <span class="current-score" id="live-score">0 pts</span>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+    
+    <div class="content">
+      <!-- Start Screen -->
+      <div id="start-screen" class="start-screen">
+        <h2>Kontsurun 🥚✨</h2>
+        <p>
+          Join <strong>Tsurufetta</strong>, the hot spring-loving local VTuber<br>
+          supporting Ureshino City in Saga Prefecture,<br>
+          and learn about Ureshino Onsen and local specialties!<br><br>
+          10 questions · 10 points each · <strong>Scored</strong>!
+        </p>
+        <button class="start-btn" id="start-btn">Start Quiz</button>
+      </div>
+      
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden">
+        <div class="question-num" id="q-num"></div>
+        <div class="question-text" id="question"></div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <button class="next-btn" id="next-btn">Next Question →</button>
+      </div>
+      
+      <!-- Result Screen -->
+      <div id="result-screen" class="result hidden">
+        <h2>Your Results!</h2>
+        
+        <div class="rank-badge" id="rank-badge"></div>
+        
+        <div class="score-big" id="score"></div>
+        <div class="score-detail" id="score-detail"></div>
+        <div class="percentage" id="percentage"></div>
+        
+        <div id="perfect-image-wrap" class="perfect-image-wrap hidden">
+          <img src="" alt="Tsurufetta" class="perfect-image" style="display:none;">
+        </div>
+        
+        <div class="result-message" id="result-msg"></div>
+        
+        <div class="detail-title">Results by Question</div>
+        <div class="detail-list" id="detail-list"></div>
+        
+        <div class="result-actions">
+          <button class="share-btn show" id="share-btn">Share Results on X 🐦</button>
+          <button class="restart-btn show" id="restart-btn">Try Again 🔄</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    console.log("Tsurufetta Ureshino Quiz loaded");
+    window.onerror = function(msg) { console.error(msg); };
+    
+    const questions = [
+      {
+        q: "What type of VTuber is Tsurufetta?",
+        options: ["Game streamer", "Hot spring (onsen) type", "Singing covers", "Cooking type"],
+        answer: 1,
+        explanation: "Correct! Tsurufetta is a hot spring-loving local VTuber (unofficial) who supports Ureshino City in Saga Prefecture 🥚✨"
+      },
+      {
+        q: "Ureshino Onsen is one of Japan's 'Three Great Beauty Hot Springs'. What are the other two?",
+        options: ["Kusatsu & Arima", "Hinokami & Kirekawa", "Beppu & Hakone", "Dogo & Shirahama"],
+        answer: 1,
+        explanation: "Correct! The other two are Hinokami Onsen (Shimane) and Kirekawa Onsen (Tochigi). Ureshino is famous for its silky bicarbonate spring that leaves skin smooth."
+      },
+      {
+        q: "What is the signature local dish of Ureshino?",
+        options: ["Onsen manju", "Onsen yudofu (hot spring tofu)", "Ochazuke", "Saga beef steak"],
+        answer: 1,
+        explanation: "Correct! Onsen yudofu. When tofu is cooked in Ureshino's weakly alkaline spring water, it becomes soft and cloudy — a unique local specialty."
+      },
+      {
+        q: "According to legend, what phrase is the origin of the place name 'Ureshino'?",
+        options: ["\"Ana, ureshino\" (How delightful!)", "\"This is good hot water\"", "\"So silky smooth\"", "\"The tea is delicious\""],
+        answer: 0,
+        explanation: "Correct! Legend says Empress Jingu saw a white crane heal its wounds in the hot spring and fly away, and exclaimed \"Ana, ureshino!\" (How delightful!)."
+      },
+      {
+        q: "Which statement about Ureshino tea is correct?",
+        options: ["Mainly produces tencha (matcha material)", "Famous for tamaryokucha (curly green tea)", "Specializes only in black tea", "Produces only hojicha"],
+        answer: 1,
+        explanation: "Correct! Ureshino is famous for tamaryokucha (also called guricha), with its distinctive curled leaves. Both steamed and pan-fired varieties exist."
+      },
+      {
+        q: "When did Tsurufetta start activities (and supporting Ureshino)?",
+        options: ["2020", "2021", "2023", "2025"],
+        answer: 2,
+        explanation: "Correct! 2023. YouTube debut was in June 2023, and support for Ureshino City began around September 2023."
+      },
+      {
+        q: "What is the main spring quality of Ureshino Onsen?",
+        options: ["Sulfur spring", "Simple hot spring", "Sodium–bicarbonate / chloride spring (bicarbonate spring)", "Carbonated spring"],
+        answer: 2,
+        explanation: "Correct! It is a sodium–bicarbonate and chloride spring. The smooth, silky texture is the secret to its beauty benefits."
+      },
+      {
+        q: "Which shrine in Ureshino is known for beauty blessings?",
+        options: ["Toyotamahime Shrine", "Sumiyoshi Shrine", "Hachiman Shrine", "Tenmangu Shrine"],
+        answer: 0,
+        explanation: "Correct! Toyotamahime Shrine enshrines a beauty goddess. The 'Namazu-sama' (catfish) in the grounds is also said to bring beauty benefits."
+      },
+      {
+        q: "What is Tsurufetta's fan mark?",
+        options: ["🌸✨", "🥚✨️", "🐱💕", "🔥♨️"],
+        answer: 1,
+        explanation: "Correct! The fan mark is 🥚✨️. It also carries the meaning of becoming smooth and beautiful-skinned in the hot spring!"
+      },
+      {
+        q: "What is the name of the famous free footbath in Ureshino Onsen town?",
+        options: ["Siebold's Footbath", "White Crane Footbath", "Tea Ceremony Footbath", "Namazu Footbath"],
+        answer: 0,
+        explanation: "Correct! Named after Philipp Franz von Siebold, who visited Ureshino in the Edo period. It is a free public footbath."
+      }
+    ];
+    
+    const POINTS_PER_QUESTION = 10;
+    const MAX_SCORE = questions.length * POINTS_PER_QUESTION;
+    
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    let results = [];
+    
+    function startQuiz() {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      document.getElementById('score-bar').style.display = 'flex';
+      current = 0;
+      score = 0;
+      results = [];
+      updateLiveScore();
+      showQuestion();
+    }
+    
+    function updateLiveScore() {
+      document.getElementById('live-score').textContent = score + ' pts';
+    }
+    
+    function showQuestion() {
+      answered = false;
+      const q = questions[current];
+      document.getElementById('q-num').textContent = `Question ${current + 1} / ${questions.length}  ( ${POINTS_PER_QUESTION} pts each )`;
+      document.getElementById('question').textContent = q.q;
+      
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+      
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i);
+        optionsDiv.appendChild(btn);
+      });
+      
+      document.getElementById('feedback').className = 'feedback';
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('next-btn').classList.remove('show');
+      
+      const progress = (current / questions.length) * 100;
+      document.getElementById('progress').style.width = progress + '%';
+    }
+    
+    function selectAnswer(index) {
+      if (answered) return;
+      answered = true;
+      
+      const q = questions[current];
+      const buttons = document.querySelectorAll('.option-btn');
+      const isCorrect = index === q.answer;
+      
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.answer) {
+          btn.classList.add('correct');
+        } else if (i === index) {
+          btn.classList.add('wrong');
+        }
+      });
+      
+      const feedback = document.getElementById('feedback');
+      if (isCorrect) {
+        score += POINTS_PER_QUESTION;
+        results.push({ correct: true, q: q.q });
+        feedback.className = 'feedback correct show';
+        feedback.innerHTML = `<div class="points-earned">+${POINTS_PER_QUESTION} pts! 🎉</div>` + q.explanation;
+      } else {
+        results.push({ correct: false, q: q.q });
+        feedback.className = 'feedback wrong show';
+        feedback.innerHTML = `<div class="points-earned">+0 pts…</div>` + q.explanation;
+      }
+      
+      updateLiveScore();
+      document.getElementById('next-btn').classList.add('show');
+      
+      const progress = ((current + 1) / questions.length) * 100;
+      document.getElementById('progress').style.width = progress + '%';
+    }
+    
+    function nextQuestion() {
+      current++;
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+    
+    function getRank(score) {
+      if (score === MAX_SCORE) return {
+        title: '🏆 Tsurufetta Onsen Master',
+        msg: 'Perfect score! Congratulations! We\\'re waiting for you at Ureshino Onsen! 🥚✨️♨️'
+      };
+      if (score >= 80) return { title: '🥇 Ureshino Expert', msg: 'Excellent! You know Ureshino well!<br>Why not visit Ureshino Onsen for real next time? ♨️' };
+      if (score >= 60) return { title: '🥈 Onsen Lover', msg: 'Pretty good!<br>Support Tsurufetta and Ureshino more to deepen your knowledge!' };
+      if (score >= 40) return { title: '🥉 Beginner', msg: 'Still getting started!<br>Watch Tsurufetta\\'s videos and learn more about Ureshino 🥚' };
+      return { title: '🌱 Rookie', msg: 'This is just the beginning!<br>Try as many times as you like and support Ureshino together with Tsurufetta!' };
+    }
+    
+    function playCongratsVoice() {
+      const audio = document.getElementById('congrats-audio');
+      if (!audio) return;
+      audio.currentTime = 0;
+      audio.play().catch(e => {
+        console.log('Audio play failed (user interaction may be required):', e);
+      });
+    }
+    
+    function showResult() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('score-bar').style.display = 'none';
+      document.getElementById('result-screen').classList.remove('hidden');
+      
+      const percent = Math.round((score / MAX_SCORE) * 100);
+      const rank = getRank(score);
+      
+      document.getElementById('rank-badge').textContent = rank.title;
+      document.getElementById('score').textContent = score + ' pts';
+      document.getElementById('score-detail').textContent = `Correct ${results.filter(r => r.correct).length} / ${questions.length} questions`;
+      document.getElementById('percentage').textContent = `Accuracy ${percent}%`;
+      document.getElementById('result-msg').innerHTML = rank.msg;
+      
+      const perfectWrap = document.getElementById('perfect-image-wrap');
+      if (score === MAX_SCORE) {
+        perfectWrap.classList.remove('hidden');
+        playCongratsVoice();
+      } else {
+        perfectWrap.classList.add('hidden');
+      }
+      
+      const detailList = document.getElementById('detail-list');
+      detailList.innerHTML = '';
+      results.forEach((r, i) => {
+        const item = document.createElement('div');
+        item.className = 'detail-item';
+        item.innerHTML = `
+          <span class="icon">${r.correct ? '✅' : '❌'}</span>
+          <span>Q${i + 1}. ${r.q.length > 40 ? r.q.substring(0, 40) + '…' : r.q}</span>
+        `;
+        detailList.appendChild(item);
+      });
+    }
+    
+    function shareToX() {
+      const percent = Math.round((score / MAX_SCORE) * 100);
+      const rank = getRank(score);
+      const correctCount = results.filter(r => r.correct).length;
+      
+      let text = `I tried Tsurufetta's Ureshino Quiz! 🥚♨️\\n\\n`;
+      text += `Result: ${score} pts (${percent}% accuracy)\\n`;
+      text += `Rank: ${rank.title}\\n`;
+      text += `Correct ${correctCount} / ${questions.length} questions\\n\\n`;
+      text += `Learn about Ureshino with hot spring-loving VTuber Tsurufetta!\\n`;
+      text += `#Tsurufetta #UreshinoOnsen #UreshinoQuiz`;
+      
+      const url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+    
+    function restartQuiz() {
+      current = 0;
+      score = 0;
+      answered = false;
+      results = [];
+      
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      
+      document.getElementById('progress').style.width = '0%';
+      document.getElementById('perfect-image-wrap').classList.add('hidden');
+      document.getElementById('score-bar').style.display = 'none';
+      document.getElementById('live-score').textContent = '0 pts';
+      
+      const audio = document.getElementById('congrats-audio');
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      
+      const feedback = document.getElementById('feedback');
+      if (feedback) {
+        feedback.className = 'feedback';
+        feedback.textContent = '';
+      }
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) nextBtn.classList.remove('show');
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      const startBtn = document.getElementById('start-btn');
+      if (startBtn) startBtn.addEventListener('click', startQuiz);
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', nextQuestion);
+      const restartBtn = document.getElementById('restart-btn');
+      if (restartBtn) restartBtn.addEventListener('click', restartQuiz);
+      const shareBtn = document.getElementById('share-btn');
+      if (shareBtn) shareBtn.addEventListener('click', shareToX);
+    });
+  </script>
+</body>
+</html>
